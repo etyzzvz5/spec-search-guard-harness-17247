@@ -74,9 +74,18 @@ def verify_milestones() -> dict:
                   trace_path.read_text(encoding="utf-8").splitlines()
                   if line.strip()]
     for row in trace_rows:
-        for field in ("tokens_in", "tokens_out", "wait_seconds"):
-            if not isinstance(row.get(field), int):
-                problems.append("trace field %s is not an integer" % field)
+        for field in ("wait_ms", "input_tokens", "output_tokens"):
+            value = row.get(field)
+            if not isinstance(value, int) or isinstance(value, bool) \
+                    or value < 0:
+                problems.append(
+                    "trace field %s is not a non-negative integer" % field)
+        if not isinstance(row.get("milestone_id"), str) \
+                or not row["milestone_id"]:
+            problems.append("trace milestone_id missing")
+        stamp = row.get("timestamp")
+        if not isinstance(stamp, str) or "T" not in stamp:
+            problems.append("trace timestamp is not ISO8601")
     workspace = make_workspace("reference.patch")
     replay = []
     try:

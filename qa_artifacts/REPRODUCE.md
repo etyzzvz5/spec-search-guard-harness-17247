@@ -13,7 +13,7 @@ standard library, and needs no network access.
 
 ## Expected output
 
-    ac1 layout missing=0 reproducible=True state_digest=25ba3ce02741e661
+    ac1 layout missing=0 reproducible=True state_digest=55da8f2f367b2967
     ac2 nop exit_code=1 tests=44 failures=24
     ac2 oracle exit_code=0 tests=44 failures=0
     ac2 alt_impl exit_code=0 tests=44 failures=0
@@ -50,7 +50,7 @@ under the reference solution: golden top five results with scores,
 the gateway page walk, redacted log rows, a signed cursor token
 minted with a fixed probe key, and the seeded retention report.
 It is computed twice per run and must match both times and the
-committed value 25ba3ce02741e661 plus the remaining hex digits in
+committed value 55da8f2f367b2967 plus the remaining hex digits in
 the file.
 
 ## Reading the baseline result

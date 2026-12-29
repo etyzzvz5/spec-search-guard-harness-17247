@@ -31,7 +31,7 @@ from environment.app.catalog import Product
 from environment.app.retention import QueryLogStore
 
 checks = {}
-out = log_redaction.redact_text("shoes alice@example.com 13812345678")
+out = log_redaction.redact_text("shoes alice@example.com 13800000001")
 checks["log_masking"] = "alice@example.com" not in out
 rows = [Product("shop-a", "a-1", "shoe", "shoes", (1.0, 0.0), 3, 0),
         Product("shop-b", "b-1", "shoe", "shoes", (1.0, 0.0), 3, 0)]
@@ -83,9 +83,9 @@ def run_model_trial() -> dict:
                 "action": "assemble candidate workspace",
                 "files_visible": len(visible),
                 "leaked_paths": leaked,
-                "tokens_in": int(instruction_bytes // 4),
-                "tokens_out": 0,
-                "wait_seconds": 0,
+                "input_tokens": int(instruction_bytes // 4),
+                "output_tokens": 0,
+                "wait_ms": 0,
             },
             {
                 "step": 2,
@@ -93,9 +93,9 @@ def run_model_trial() -> dict:
                 "checks": checks,
                 "checks_passed": sum(1 for v in checks.values() if v),
                 "checks_total": len(checks),
-                "tokens_in": int(instruction_bytes // 4),
-                "tokens_out": int(len(proc.stdout) // 4),
-                "wait_seconds": 0,
+                "input_tokens": int(instruction_bytes // 4),
+                "output_tokens": int(len(proc.stdout) // 4),
+                "wait_ms": 0,
             },
         ]
         write_output(

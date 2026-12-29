@@ -1,2 +1,2 @@
-{"action": "assemble candidate workspace", "files_visible": 11, "leaked_paths": [], "step": 1, "tokens_in": 1199, "tokens_out": 0, "wait_seconds": 0}
-{"action": "probe four defect areas on baseline", "checks": {"cursor_binding": false, "log_masking": false, "retention_purge": false, "tenant_isolation": false}, "checks_passed": 0, "checks_total": 4, "step": 2, "tokens_in": 1199, "tokens_out": 25, "wait_seconds": 0}
+{"action": "assemble candidate workspace", "files_visible": 11, "input_tokens": 1199, "leaked_paths": [], "output_tokens": 0, "step": 1, "wait_ms": 0}
+{"action": "probe four defect areas on baseline", "checks": {"cursor_binding": false, "log_masking": false, "retention_purge": false, "tenant_isolation": false}, "checks_passed": 0, "checks_total": 4, "input_tokens": 1199, "output_tokens": 25, "step": 2, "wait_ms": 0}

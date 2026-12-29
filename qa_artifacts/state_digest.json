@@ -310,14 +310,14 @@
       ]
     },
     "logged_queries": [
-      "shoes a***@e***.com 138****78",
-      "shoes a***@e***.com 138****78",
-      "shoes a***@e***.com 138****78",
-      "shoes a***@e***.com 138****78",
-      "shoes a***@e***.com 138****78",
-      "shoes a***@e***.com 138****78"
+      "shoes a***@e***.com 138****01",
+      "shoes a***@e***.com 138****01",
+      "shoes a***@e***.com 138****01",
+      "shoes a***@e***.com 138****01",
+      "shoes a***@e***.com 138****01",
+      "shoes a***@e***.com 138****01"
     ],
-    "redacted_sample": "trail shoes a***@e***.com 138****78",
+    "redacted_sample": "trail shoes a***@e***.com 138****01",
     "retention_kept_rows": 1011,
     "retention_report": {
       "batches": 12,
@@ -331,6 +331,6 @@
       }
     }
   },
-  "state_digest": "25ba3ce02741e661bf5b17717471789459cf40ceb3eb938f752e246a9a57703d",
-  "state_digest_run2": "25ba3ce02741e661bf5b17717471789459cf40ceb3eb938f752e246a9a57703d"
+  "state_digest": "55da8f2f367b2967f7868464824ef02fc327273ccc885598a729edd95845e787",
+  "state_digest_run2": "55da8f2f367b2967f7868464824ef02fc327273ccc885598a729edd95845e787"
 }
