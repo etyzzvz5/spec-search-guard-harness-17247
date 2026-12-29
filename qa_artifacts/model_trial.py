@@ -31,7 +31,7 @@ from environment.app.catalog import Product
 from environment.app.retention import QueryLogStore
 
 checks = {}
-out = log_redaction.redact_text("shoes alice@example.com 13800000001")
+out = log_redaction.redact_text("shoes alice@example.com 13800000000")
 checks["log_masking"] = "alice@example.com" not in out
 rows = [Product("shop-a", "a-1", "shoe", "shoes", (1.0, 0.0), 3, 0),
         Product("shop-b", "b-1", "shoe", "shoes", (1.0, 0.0), 3, 0)]

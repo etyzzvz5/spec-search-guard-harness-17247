@@ -40,13 +40,13 @@ class RedactionTests(unittest.TestCase):
         self.assertIn("a***@e***.com", out)
 
     def test_phone_is_masked(self):
-        out = log_redaction.redact_text("call 13800000001 about shoes")
-        self.assertNotIn("13800000001", out)
-        self.assertIn("138****01", out)
+        out = log_redaction.redact_text("call 13800000000 about shoes")
+        self.assertNotIn("13800000000", out)
+        self.assertEqual(out, "call 138****00 about shoes")
 
     def test_query_terms_survive(self):
         out = log_redaction.redact_text(
-            "running shoes alice@example.com 13800000001")
+            "running shoes alice@example.com 13800000000")
         self.assertTrue(out.startswith("running shoes "))
         self.assertIn("running", out)
         self.assertIn("shoes", out)
@@ -54,16 +54,16 @@ class RedactionTests(unittest.TestCase):
     def test_record_identity_fields_masked(self):
         record = {"tenant_id": "shop-a", "query_text": "trail shoes",
                   "user_email": "bob@shop.example.org",
-                  "phone": "13900000002", "ts": NOW}
+                  "phone": "13900000000", "ts": NOW}
         cleaned = log_redaction.redact_record(record)
         self.assertNotIn("bob@shop.example.org", str(cleaned))
-        self.assertNotIn("13900000002", str(cleaned))
+        self.assertNotIn("13900000000", str(cleaned))
         self.assertEqual(cleaned["tenant_id"], "shop-a")
         self.assertEqual(cleaned["query_text"], "trail shoes")
         self.assertEqual(record["user_email"], "bob@shop.example.org")
 
     def test_redaction_is_idempotent(self):
-        once = log_redaction.redact_text("mail alice@example.com 13800000001")
+        once = log_redaction.redact_text("mail alice@example.com 13800000000")
         twice = log_redaction.redact_text(once)
         self.assertEqual(once, twice)
 
@@ -284,11 +284,11 @@ class GatewayTests(unittest.TestCase):
         self.gateway = SearchGateway(self.products, self.store, KEY)
 
     def test_search_logs_redacted_query(self):
-        self.gateway.search("shop-a", "shoes alice@example.com 13800000001",
+        self.gateway.search("shop-a", "shoes alice@example.com 13800000000",
                             (1.0, 0.0, 0.0), page_size=3)
         logged = self.store.snapshot()[-1]["query_text"]
         self.assertNotIn("alice@example.com", logged)
-        self.assertNotIn("13800000001", logged)
+        self.assertNotIn("13800000000", logged)
         self.assertIn("shoes", logged)
 
     def test_pagination_walks_full_result_set_once(self):
@@ -413,9 +413,9 @@ class GoldenAndScaleTests(unittest.TestCase):
     def test_multiple_identifiers_in_one_query(self):
         out = log_redaction.redact_text(
             "gift for alice@example.com or bob@example.org call "
-            "13800000001 or 13900000002 about trail shoes")
+            "13800000000 or 13900000000 about trail shoes")
         for plain in ("alice@example.com", "bob@example.org",
-                      "13800000001", "13900000002"):
+                      "13800000000", "13900000000"):
             self.assertNotIn(plain, out)
         self.assertIn("trail shoes", out)
 

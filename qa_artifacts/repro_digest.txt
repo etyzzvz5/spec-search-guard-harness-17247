@@ -6,5 +6,5 @@ seed_reproducible=True
 seed_digest_scope=generated catalog and log rows only
 state_digest_scope=end to end reference task state
 note=seed and state digests cover different scopes and are not expected to equal each other
-state_digest=55da8f2f367b2967f7868464824ef02fc327273ccc885598a729edd95845e787
+state_digest=706a921e5cb970cb713526768c8b8c9e92e88dbf432243e7096c196050f4c9be
 state_reproducible=True

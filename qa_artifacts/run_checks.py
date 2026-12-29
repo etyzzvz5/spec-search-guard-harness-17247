@@ -65,7 +65,7 @@ gateway = SearchGateway(catalog, store, b"state-digest-key")
 walk = []
 cursor = None
 for _ in range(6):
-    page = gateway.search("shop-a", "shoes alice@example.com 13800000001",
+    page = gateway.search("shop-a", "shoes alice@example.com 13800000000",
                           (0.5,) * 8, page_size=5, cursor=cursor,
                           category="shoes")
     walk.extend(row["sku"] for row in page["items"])
@@ -80,7 +80,7 @@ state = {
     "gateway_walk": walk,
     "logged_queries": [row["query_text"] for row in store.snapshot()],
     "redacted_sample": log_redaction.redact_text(
-        "trail shoes alice@example.com 13800000001"),
+        "trail shoes alice@example.com 13800000000"),
     "cursor_token": cursor_codec.encode_cursor(
         {"tenant_id": "shop-a", "query_fingerprint": "fp-state",
          "offset": 10, "last_sku": walk[9] if len(walk) > 9 else ""},
