@@ -31,7 +31,7 @@ Layout, mapped to the acceptance clauses:
   distinct correct implementations. `solution/solve.sh` applies the
   reference with `solution/apply_patch.py`, a pure Python unified
   diff applier, so no external diff tooling is required.
-- `tests/` holds the behaviour and integrity suites, 40 tests in
+- `tests/` holds the behaviour and integrity suites, 44 tests in
   total, written against observable behaviour only.
 - `qa_artifacts/` holds the verification entry point and its
   evidence: nop, oracle, and alternative results, the mutation

@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from environment.app import cursor_codec, log_redaction, recall
-from environment.app.catalog import Product, build_catalog, catalog_digest
+from environment.app.catalog import (Product, build_catalog,
+                                     catalog_digest, golden_queries)
 from environment.app.gateway import SearchGateway, query_fingerprint
 from environment.app.retention import QueryLogStore
 from environment.seed_search_data import build_query_logs, seed_digest
@@ -325,6 +326,98 @@ class SeedTests(unittest.TestCase):
         self.assertEqual(seed_digest(), seed_digest())
         self.assertEqual(len(build_catalog()), 900)
         self.assertEqual(len(build_query_logs()), 4000)
+
+
+GOLDEN_TOP5 = {
+    ("shop-a", "shoes"): ["shop-a-0190", "shop-a-0195", "shop-a-0280",
+                          "shop-a-0005", "shop-a-0030"],
+    ("shop-a", "bags"): ["shop-a-0066", "shop-a-0156", "shop-a-0281",
+                         "shop-a-0271", "shop-a-0246"],
+    ("shop-a", "watches"): ["shop-a-0107", "shop-a-0122", "shop-a-0292",
+                            "shop-a-0052", "shop-a-0237"],
+    ("shop-a", "jackets"): ["shop-a-0173", "shop-a-0018", "shop-a-0228",
+                            "shop-a-0193", "shop-a-0188"],
+    ("shop-b", "shoes"): ["shop-b-0245", "shop-b-0080", "shop-b-0195",
+                          "shop-b-0110", "shop-b-0120"],
+    ("shop-b", "bags"): ["shop-b-0141", "shop-b-0011", "shop-b-0246",
+                         "shop-b-0156", "shop-b-0006"],
+    ("shop-b", "watches"): ["shop-b-0002", "shop-b-0292", "shop-b-0157",
+                            "shop-b-0277", "shop-b-0032"],
+    ("shop-b", "jackets"): ["shop-b-0018", "shop-b-0208", "shop-b-0048",
+                            "shop-b-0038", "shop-b-0293"],
+    ("shop-c", "shoes"): ["shop-c-0155", "shop-c-0020", "shop-c-0070",
+                          "shop-c-0165", "shop-c-0160"],
+    ("shop-c", "bags"): ["shop-c-0026", "shop-c-0021", "shop-c-0141",
+                         "shop-c-0216", "shop-c-0211"],
+    ("shop-c", "watches"): ["shop-c-0072", "shop-c-0157", "shop-c-0267",
+                            "shop-c-0022", "shop-c-0132"],
+    ("shop-c", "jackets"): ["shop-c-0033", "shop-c-0168", "shop-c-0193",
+                            "shop-c-0078", "shop-c-0213"],
+}
+
+
+class GoldenAndScaleTests(unittest.TestCase):
+    """Relevance must not regress while compliance is repaired."""
+
+    def test_golden_queries_ranking_unchanged(self):
+        catalog = build_catalog()
+        for query in golden_queries():
+            results = recall.search(catalog, query["tenant_id"],
+                                    query["vector"], top_k=5,
+                                    category=query["category"])
+            expected = GOLDEN_TOP5[(query["tenant_id"], query["category"])]
+            self.assertEqual([r["sku"] for r in results], expected,
+                             query["query_text"])
+
+    def test_seeded_log_retention_at_scale(self):
+        logs = build_query_logs()
+        cutoff = NOW - 30 * DAY
+        expected_removed = sum(1 for row in logs if row["ts"] < cutoff)
+        store = QueryLogStore(logs)
+        report = store.purge_expired(NOW, retention_days=30, batch_size=250)
+        self.assertEqual(report["removed"], expected_removed)
+        self.assertEqual(report["kept"], len(logs) - expected_removed)
+        self.assertEqual(sum(report["removed_by_tenant"].values()),
+                         expected_removed)
+        self.assertTrue(all(row["ts"] >= cutoff
+                            for row in store.snapshot()))
+
+    def test_concurrent_tenant_searches_stay_isolated(self):
+        catalog = build_catalog(per_tenant=80)
+        store = QueryLogStore()
+        gateway = SearchGateway(catalog, store, KEY)
+        errors = []
+
+        def worker(tenant):
+            try:
+                for _ in range(25):
+                    page = gateway.search(
+                        tenant, "shoes alice@example.com", (0.5,) * 8,
+                        page_size=5)
+                    assert all(item["tenant_id"] == tenant
+                               for item in page["items"])
+            except AssertionError as exc:
+                errors.append(str(exc))
+
+        threads = [threading.Thread(target=worker, args=(tenant,))
+                   for tenant in ("shop-a", "shop-b", "shop-c")]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(errors, [])
+        self.assertEqual(len(store), 75)
+        self.assertTrue(all("alice@example.com" not in row["query_text"]
+                            for row in store.snapshot()))
+
+    def test_multiple_identifiers_in_one_query(self):
+        out = log_redaction.redact_text(
+            "gift for alice@example.com or bob@example.org call "
+            "13812345678 or 13998765432 about trail shoes")
+        for plain in ("alice@example.com", "bob@example.org",
+                      "13812345678", "13998765432"):
+            self.assertNotIn(plain, out)
+        self.assertIn("trail shoes", out)
 
 
 if __name__ == "__main__":

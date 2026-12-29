@@ -14,13 +14,13 @@ standard library, and needs no network access.
 ## Expected output
 
     ac1 layout missing=0 reproducible=True
-    ac2 nop exit_code=1 tests=40 failures=20
-    ac2 oracle exit_code=0 tests=40 failures=0
-    ac2 alt_impl exit_code=0 tests=40 failures=0
-    ac3 mutants=28 detected=28 detection_rate=1.0 controls=5 ok=True
+    ac2 nop exit_code=1 tests=44 failures=24
+    ac2 oracle exit_code=0 tests=44 failures=0
+    ac2 alt_impl exit_code=0 tests=44 failures=0
+    ac3 mutants=32 detected=32 detection_rate=1.0 controls=5 ok=True
     ac4 milestones=4 order=M1,M2,M3,M4 ok=True
     ac5 trial_ok=True integrity_exit=0
-    ac6 copyleft_hits=0 outside_stdlib=0 checksum_files=56
+    ac6 copyleft_hits=0 outside_stdlib=0 checksum_files=57
     verify_all ac1=pass ac2=pass ac3=pass ac4=pass ac5=pass ac6=pass verdict=pass
 
 Exit code is 0. Running the command a second time produces the
@@ -32,8 +32,8 @@ durations, and no temporary paths are written into the outputs.
 
 - bash qa_artifacts/verify_all.sh ac1 checks layout and seed digest.
 - bash qa_artifacts/verify_all.sh ac2 runs baseline, reference, and
-  alternative implementations against the 40 tests.
-- bash qa_artifacts/verify_all.sh ac3 runs 28 mutants and 5
+  alternative implementations against the 44 tests.
+- bash qa_artifacts/verify_all.sh ac3 runs 32 mutants and 5
   negative controls.
 - bash qa_artifacts/verify_all.sh ac4 replays milestone checkpoints
   in DAG order.
@@ -44,14 +44,14 @@ durations, and no temporary paths are written into the outputs.
 
 ## Reading the baseline result
 
-The untouched baseline fails 20 of 40 tests and passes the other
-20. The 20 failures are exactly the defect tests: masking, tenant
+The untouched baseline fails 24 of 44 tests and passes the other
+20. The 24 failures are exactly the defect tests: masking, tenant
 isolation, cursor binding, physical retention removal, and the
 gateway behaviours that depend on them. The 20 passes cover parts
 that are already sound and must not regress: seed determinism,
 category and stock filtering, tie breaking, plain text handling,
 snapshot isolation, and the four integrity checks. A correct fix
-turns the 20 failures green without breaking the 20 passes, which
+turns the 24 failures green without breaking the 20 passes, which
 is what the oracle and alternative runs show at 40 of 40.
 
 ## Container variant

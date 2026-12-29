@@ -32,7 +32,7 @@ from verify_milestones import verify_milestones
 
 REQUIRED_PATHS = [
     "instruction.md", "task.yaml", "Dockerfile", "docker-compose.yml",
-    "README.md", "LICENSE", "docs/LICENSE_PROVENANCE.md",
+    "README.md", "LICENSE", "docs/LICENSE_PROVENANCE.md", "docs/ARCHITECTURE.md",
     "environment/app/catalog.py", "environment/app/gateway.py",
     "environment/app/log_redaction.py", "environment/app/recall.py",
     "environment/app/cursor_codec.py", "environment/app/retention.py",

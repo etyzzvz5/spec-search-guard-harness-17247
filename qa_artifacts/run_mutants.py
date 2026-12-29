@@ -94,6 +94,17 @@ MUTANTS = [
     ("MUT-28", "retention.py", "snapshot shares live row dicts",
      "return tuple(dict(r) for r in self._records)",
      "return tuple(self._records)"),
+    ("MUT-29", "recall.py", "category predicate inverted",
+     "if category is not None and product.category != category:",
+     "if category is not None and product.category == category:"),
+    ("MUT-30", "log_redaction.py", "phone mask exposes the middle digits",
+     'return "%s****%s" % (match.group(1), match.group(3))',
+     'return "%s****%s" % (match.group(1), match.group(2))'),
+    ("MUT-31", "cursor_codec.py", "verification uses an empty key",
+     "expected = _sign(body, signing_key)",
+     'expected = _sign(body, b"")'),
+    ("MUT-32", "retention.py", "removed count reports kept rows",
+     '"removed": len(expired),', '"removed": len(kept),'),
 ]
 
 

@@ -1,5 +1,5 @@
-NC-1 only logging left unrepaired exit_code=1 failures=4 expected=fail
-NC-2 only recall left unrepaired exit_code=1 failures=5 expected=fail
+NC-1 only logging left unrepaired exit_code=1 failures=6 expected=fail
+NC-2 only recall left unrepaired exit_code=1 failures=7 expected=fail
 NC-3 only cursor left unrepaired exit_code=1 failures=7 expected=fail
-NC-4 only retention left unrepaired exit_code=1 failures=4 expected=fail
-NC-5 over broad redaction destroys terms exit_code=1 failures=6 expected=fail
+NC-4 only retention left unrepaired exit_code=1 failures=5 expected=fail
+NC-5 over broad redaction destroys terms exit_code=1 failures=7 expected=fail

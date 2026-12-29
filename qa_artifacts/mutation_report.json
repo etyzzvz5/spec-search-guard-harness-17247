@@ -1,14 +1,16 @@
 {
   "detection_rate": 1.0,
-  "mutants_detected": 28,
-  "mutants_total": 28,
+  "mutants_detected": 32,
+  "mutants_total": 32,
   "results": [
     {
       "description": "mailbox masking removed",
       "detected": true,
       "exit_code": 1,
       "failing_tests": [
+        "test_concurrent_tenant_searches_stay_isolated",
         "test_email_is_masked",
+        "test_multiple_identifiers_in_one_query",
         "test_record_identity_fields_masked",
         "test_search_logs_redacted_query"
       ],
@@ -20,6 +22,7 @@
       "detected": true,
       "exit_code": 1,
       "failing_tests": [
+        "test_multiple_identifiers_in_one_query",
         "test_phone_is_masked",
         "test_record_identity_fields_masked",
         "test_search_logs_redacted_query"
@@ -33,6 +36,7 @@
       "exit_code": 1,
       "failing_tests": [
         "test_email_is_masked",
+        "test_multiple_identifiers_in_one_query",
         "test_phone_is_masked",
         "test_plain_text_unchanged",
         "test_query_terms_survive",
@@ -57,6 +61,7 @@
       "detected": true,
       "exit_code": 1,
       "failing_tests": [
+        "test_concurrent_tenant_searches_stay_isolated",
         "test_search_logs_redacted_query"
       ],
       "id": "MUT-05",
@@ -67,7 +72,9 @@
       "detected": true,
       "exit_code": 1,
       "failing_tests": [
+        "test_concurrent_tenant_searches_stay_isolated",
         "test_email_is_masked",
+        "test_multiple_identifiers_in_one_query",
         "test_record_identity_fields_masked",
         "test_search_logs_redacted_query"
       ],
@@ -79,6 +86,8 @@
       "detected": true,
       "exit_code": 1,
       "failing_tests": [
+        "test_concurrent_tenant_searches_stay_isolated",
+        "test_golden_queries_ranking_unchanged",
         "test_no_cross_tenant_rows",
         "test_pagination_walks_full_result_set_once",
         "test_seeded_catalog_isolation",
@@ -93,6 +102,7 @@
       "detected": true,
       "exit_code": 1,
       "failing_tests": [
+        "test_golden_queries_ranking_unchanged",
         "test_out_of_stock_excluded"
       ],
       "id": "MUT-08",
@@ -103,7 +113,8 @@
       "detected": true,
       "exit_code": 1,
       "failing_tests": [
-        "test_category_filter"
+        "test_category_filter",
+        "test_golden_queries_ranking_unchanged"
       ],
       "id": "MUT-09",
       "module": "recall.py"
@@ -113,6 +124,7 @@
       "detected": true,
       "exit_code": 1,
       "failing_tests": [
+        "test_golden_queries_ranking_unchanged",
         "test_no_cross_tenant_rows",
         "test_top_k_respected_and_scores_descend"
       ],
@@ -135,6 +147,7 @@
       "exit_code": 1,
       "failing_tests": [
         "test_cursor_from_other_tenant_rejected_by_gateway",
+        "test_golden_queries_ranking_unchanged",
         "test_pagination_walks_full_result_set_once",
         "test_seeded_catalog_isolation",
         "test_tenant_page_not_starved_by_neighbours",
@@ -244,6 +257,7 @@
       "failing_tests": [
         "test_batch_counting_and_tenant_counts",
         "test_expired_rows_physically_removed",
+        "test_seeded_log_retention_at_scale",
         "test_snapshot_consistent_during_purge"
       ],
       "id": "MUT-22",
@@ -264,7 +278,8 @@
       "detected": true,
       "exit_code": 1,
       "failing_tests": [
-        "test_batch_counting_and_tenant_counts"
+        "test_batch_counting_and_tenant_counts",
+        "test_seeded_log_retention_at_scale"
       ],
       "id": "MUT-24",
       "module": "retention.py"
@@ -285,6 +300,7 @@
       "exit_code": 1,
       "failing_tests": [
         "test_expired_rows_physically_removed",
+        "test_seeded_log_retention_at_scale",
         "test_snapshot_consistent_during_purge"
       ],
       "id": "MUT-26",
@@ -298,6 +314,7 @@
         "test_cutoff_row_is_kept",
         "test_expired_rows_physically_removed",
         "test_nothing_expired_is_a_no_op",
+        "test_seeded_log_retention_at_scale",
         "test_snapshot_consistent_during_purge"
       ],
       "id": "MUT-27",
@@ -311,6 +328,50 @@
         "test_snapshot_is_isolated_from_store"
       ],
       "id": "MUT-28",
+      "module": "retention.py"
+    },
+    {
+      "description": "category predicate inverted",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_category_filter",
+        "test_golden_queries_ranking_unchanged"
+      ],
+      "id": "MUT-29",
+      "module": "recall.py"
+    },
+    {
+      "description": "phone mask exposes the middle digits",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_phone_is_masked"
+      ],
+      "id": "MUT-30",
+      "module": "log_redaction.py"
+    },
+    {
+      "description": "verification uses an empty key",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_pagination_walks_full_result_set_once",
+        "test_round_trip"
+      ],
+      "id": "MUT-31",
+      "module": "cursor_codec.py"
+    },
+    {
+      "description": "removed count reports kept rows",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_batch_counting_and_tenant_counts",
+        "test_nothing_expired_is_a_no_op",
+        "test_seeded_log_retention_at_scale"
+      ],
+      "id": "MUT-32",
       "module": "retention.py"
     }
   ]
