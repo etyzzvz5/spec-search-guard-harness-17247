@@ -138,7 +138,11 @@ def check_layout_and_repro() -> bool:
         "missing_files=%s" % (",".join(missing) if missing else "none"),
         "seed_digest_run1=%s" % first,
         "seed_digest_run2=%s" % second,
-        "reproducible=%s" % (first == second),
+        "seed_reproducible=%s" % (first == second),
+        "seed_digest_scope=generated catalog and log rows only",
+        "state_digest_scope=end to end reference task state",
+        "note=seed and state digests cover different scopes and "
+        "are not expected to equal each other",
     ]
     state_digest = check_state_digest()
     lines.append("state_digest=%s" % state_digest)

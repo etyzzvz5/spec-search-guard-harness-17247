@@ -42,7 +42,9 @@ durations, and no temporary paths are written into the outputs.
 - bash qa_artifacts/verify_all.sh ac6 runs the license scan and
   refreshes the checksum manifest.
 
-The seed digest covers generated rows. The canonical state digest
+Two different digests appear in repro_digest.txt and they are not
+meant to equal each other. The seed digest covers generated rows
+only and must match across its two runs. The canonical state digest
 in qa_artifacts/state_digest.json covers end to end task state
 under the reference solution: golden top five results with scores,
 the gateway page walk, redacted log rows, a signed cursor token
