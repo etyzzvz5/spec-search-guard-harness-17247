@@ -1,0 +1,336 @@
+{
+  "covers": [
+    "golden_top5",
+    "gateway_walk",
+    "logged_queries",
+    "redacted_sample",
+    "cursor_token",
+    "retention_report",
+    "retention_kept_rows"
+  ],
+  "reproducible": true,
+  "state": {
+    "cursor_token": "eyJsYXN0X3NrdSI6InNob3AtYS0wMDcwIiwib2Zmc2V0IjoxMCwicXVlcnlfZmluZ2VycHJpbnQiOiJmcC1zdGF0ZSIsInRlbmFudF9pZCI6InNob3AtYSJ9.-6-s19G6Nt7XXD23blz5C71TERTWEr9CvDxQ9cg2OYE",
+    "gateway_walk": [
+      "shop-a-0200",
+      "shop-a-0075",
+      "shop-a-0095",
+      "shop-a-0015",
+      "shop-a-0185",
+      "shop-a-0175",
+      "shop-a-0160",
+      "shop-a-0065",
+      "shop-a-0005",
+      "shop-a-0070",
+      "shop-a-0280",
+      "shop-a-0220",
+      "shop-a-0165",
+      "shop-a-0265",
+      "shop-a-0135",
+      "shop-a-0110",
+      "shop-a-0240",
+      "shop-a-0205",
+      "shop-a-0120",
+      "shop-a-0230",
+      "shop-a-0195",
+      "shop-a-0115",
+      "shop-a-0285",
+      "shop-a-0105",
+      "shop-a-0045",
+      "shop-a-0245",
+      "shop-a-0295",
+      "shop-a-0140",
+      "shop-a-0030",
+      "shop-a-0125"
+    ],
+    "golden_top5": {
+      "shop-a/bags": [
+        [
+          "shop-a-0066",
+          0.961033
+        ],
+        [
+          "shop-a-0156",
+          0.518417
+        ],
+        [
+          "shop-a-0281",
+          0.425697
+        ],
+        [
+          "shop-a-0271",
+          0.417165
+        ],
+        [
+          "shop-a-0246",
+          0.388922
+        ]
+      ],
+      "shop-a/jackets": [
+        [
+          "shop-a-0173",
+          0.728884
+        ],
+        [
+          "shop-a-0018",
+          0.717442
+        ],
+        [
+          "shop-a-0228",
+          0.715768
+        ],
+        [
+          "shop-a-0193",
+          0.642384
+        ],
+        [
+          "shop-a-0188",
+          0.624208
+        ]
+      ],
+      "shop-a/shoes": [
+        [
+          "shop-a-0190",
+          0.741019
+        ],
+        [
+          "shop-a-0195",
+          0.634349
+        ],
+        [
+          "shop-a-0280",
+          0.606326
+        ],
+        [
+          "shop-a-0005",
+          0.567212
+        ],
+        [
+          "shop-a-0030",
+          0.504985
+        ]
+      ],
+      "shop-a/watches": [
+        [
+          "shop-a-0107",
+          0.637769
+        ],
+        [
+          "shop-a-0122",
+          0.599743
+        ],
+        [
+          "shop-a-0292",
+          0.561552
+        ],
+        [
+          "shop-a-0052",
+          0.557975
+        ],
+        [
+          "shop-a-0237",
+          0.550667
+        ]
+      ],
+      "shop-b/bags": [
+        [
+          "shop-b-0141",
+          0.567782
+        ],
+        [
+          "shop-b-0011",
+          0.530185
+        ],
+        [
+          "shop-b-0246",
+          0.522408
+        ],
+        [
+          "shop-b-0156",
+          0.462035
+        ],
+        [
+          "shop-b-0006",
+          0.442882
+        ]
+      ],
+      "shop-b/jackets": [
+        [
+          "shop-b-0018",
+          0.648852
+        ],
+        [
+          "shop-b-0208",
+          0.634993
+        ],
+        [
+          "shop-b-0048",
+          0.599701
+        ],
+        [
+          "shop-b-0038",
+          0.542671
+        ],
+        [
+          "shop-b-0293",
+          0.470861
+        ]
+      ],
+      "shop-b/shoes": [
+        [
+          "shop-b-0245",
+          0.726657
+        ],
+        [
+          "shop-b-0080",
+          0.699561
+        ],
+        [
+          "shop-b-0195",
+          0.672386
+        ],
+        [
+          "shop-b-0110",
+          0.520135
+        ],
+        [
+          "shop-b-0120",
+          0.438664
+        ]
+      ],
+      "shop-b/watches": [
+        [
+          "shop-b-0002",
+          0.691157
+        ],
+        [
+          "shop-b-0292",
+          0.6296
+        ],
+        [
+          "shop-b-0157",
+          0.583166
+        ],
+        [
+          "shop-b-0277",
+          0.53133
+        ],
+        [
+          "shop-b-0032",
+          0.528187
+        ]
+      ],
+      "shop-c/bags": [
+        [
+          "shop-c-0026",
+          0.904494
+        ],
+        [
+          "shop-c-0021",
+          0.709041
+        ],
+        [
+          "shop-c-0141",
+          0.671698
+        ],
+        [
+          "shop-c-0216",
+          0.647671
+        ],
+        [
+          "shop-c-0211",
+          0.576769
+        ]
+      ],
+      "shop-c/jackets": [
+        [
+          "shop-c-0033",
+          0.669518
+        ],
+        [
+          "shop-c-0168",
+          0.657027
+        ],
+        [
+          "shop-c-0193",
+          0.573955
+        ],
+        [
+          "shop-c-0078",
+          0.524427
+        ],
+        [
+          "shop-c-0213",
+          0.523534
+        ]
+      ],
+      "shop-c/shoes": [
+        [
+          "shop-c-0155",
+          0.780306
+        ],
+        [
+          "shop-c-0020",
+          0.709647
+        ],
+        [
+          "shop-c-0070",
+          0.683197
+        ],
+        [
+          "shop-c-0165",
+          0.677554
+        ],
+        [
+          "shop-c-0160",
+          0.665781
+        ]
+      ],
+      "shop-c/watches": [
+        [
+          "shop-c-0072",
+          0.831975
+        ],
+        [
+          "shop-c-0157",
+          0.589357
+        ],
+        [
+          "shop-c-0267",
+          0.583549
+        ],
+        [
+          "shop-c-0022",
+          0.558212
+        ],
+        [
+          "shop-c-0132",
+          0.541319
+        ]
+      ]
+    },
+    "logged_queries": [
+      "shoes a***@e***.com 138****78",
+      "shoes a***@e***.com 138****78",
+      "shoes a***@e***.com 138****78",
+      "shoes a***@e***.com 138****78",
+      "shoes a***@e***.com 138****78",
+      "shoes a***@e***.com 138****78"
+    ],
+    "redacted_sample": "trail shoes a***@e***.com 138****78",
+    "retention_kept_rows": 1011,
+    "retention_report": {
+      "batches": 12,
+      "kept": 1011,
+      "marked": 0,
+      "removed": 2989,
+      "removed_by_tenant": {
+        "shop-a": 1014,
+        "shop-b": 977,
+        "shop-c": 998
+      }
+    }
+  },
+  "state_digest": "25ba3ce02741e661bf5b17717471789459cf40ceb3eb938f752e246a9a57703d",
+  "state_digest_run2": "25ba3ce02741e661bf5b17717471789459cf40ceb3eb938f752e246a9a57703d"
+}

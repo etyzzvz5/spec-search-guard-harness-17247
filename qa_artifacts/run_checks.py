@@ -41,8 +41,91 @@ REQUIRED_PATHS = [
     "solution/solve.sh", "solution/apply_patch.py",
     "tests/test_outputs.py", "tests/test_integrity.py",
     "milestones/DAG.json", "milestones/trace.jsonl",
-    "qa_artifacts/verify_all.sh", "qa_artifacts/REPRODUCE.md",
+    "qa_artifacts/verify_all.sh", "qa_artifacts/REPRODUCE.md", "qa_artifacts/state_digest.json",
 ]
+
+STATE_PROBE = """
+import hashlib, json, sys
+sys.path.insert(0, ".")
+from environment.app import cursor_codec, log_redaction, recall
+from environment.app.catalog import build_catalog, golden_queries
+from environment.app.gateway import SearchGateway
+from environment.app.retention import QueryLogStore
+from environment.seed_search_data import build_query_logs
+
+catalog = build_catalog()
+golden = {}
+for query in golden_queries():
+    found = recall.search(catalog, query["tenant_id"], query["vector"],
+                          top_k=5, category=query["category"])
+    golden[query["tenant_id"] + "/" + query["category"]] = [
+        [row["sku"], row["score"]] for row in found]
+store = QueryLogStore()
+gateway = SearchGateway(catalog, store, b"state-digest-key")
+walk = []
+cursor = None
+for _ in range(6):
+    page = gateway.search("shop-a", "shoes alice@example.com 13812345678",
+                          (0.5,) * 8, page_size=5, cursor=cursor,
+                          category="shoes")
+    walk.extend(row["sku"] for row in page["items"])
+    cursor = page["next_cursor"]
+    if cursor is None:
+        break
+logs = QueryLogStore(build_query_logs())
+retention = logs.purge_expired(1700000000, retention_days=30,
+                               batch_size=250)
+state = {
+    "golden_top5": golden,
+    "gateway_walk": walk,
+    "logged_queries": [row["query_text"] for row in store.snapshot()],
+    "redacted_sample": log_redaction.redact_text(
+        "trail shoes alice@example.com 13812345678"),
+    "cursor_token": cursor_codec.encode_cursor(
+        {"tenant_id": "shop-a", "query_fingerprint": "fp-state",
+         "offset": 10, "last_sku": walk[9] if len(walk) > 9 else ""},
+        b"state-digest-key"),
+    "retention_report": retention,
+    "retention_kept_rows": len(logs),
+}
+blob = json.dumps(state, sort_keys=True, separators=(",", ":")).encode()
+print(json.dumps({"state": state,
+                  "state_digest": hashlib.sha256(blob).hexdigest()},
+                 sort_keys=True))
+"""
+
+
+def check_state_digest() -> str:
+    """Canonical hash of end to end task state under the reference."""
+    import subprocess
+    digests = []
+    payload = None
+    for _ in range(2):
+        workspace = make_workspace("reference.patch")
+        try:
+            probe = workspace / "state_probe.py"
+            probe.write_text(STATE_PROBE, encoding="utf-8")
+            proc = subprocess.run([sys.executable, "state_probe.py"],
+                                  cwd=workspace, capture_output=True,
+                                  text=True, timeout=120)
+            if proc.returncode != 0:
+                raise RuntimeError(proc.stderr[-500:])
+            payload = json.loads(proc.stdout.strip().splitlines()[-1])
+            digests.append(payload["state_digest"])
+        finally:
+            cleanup(workspace)
+    record = {
+        "state_digest": digests[0],
+        "state_digest_run2": digests[1],
+        "reproducible": digests[0] == digests[1],
+        "covers": ["golden_top5", "gateway_walk", "logged_queries",
+                   "redacted_sample", "cursor_token",
+                   "retention_report", "retention_kept_rows"],
+        "state": payload["state"],
+    }
+    write_output("state_digest.json",
+                 json.dumps(record, indent=2, sort_keys=True) + "\n")
+    return digests[0] if digests[0] == digests[1] else ""
 
 
 def check_layout_and_repro() -> bool:
@@ -57,10 +140,13 @@ def check_layout_and_repro() -> bool:
         "seed_digest_run2=%s" % second,
         "reproducible=%s" % (first == second),
     ]
+    state_digest = check_state_digest()
+    lines.append("state_digest=%s" % state_digest)
+    lines.append("state_reproducible=%s" % bool(state_digest))
     write_output("repro_digest.txt", "\n".join(lines) + "\n")
-    ok = not missing and first == second
-    print("ac1 layout missing=%d reproducible=%s" % (len(missing),
-                                                     first == second))
+    ok = not missing and first == second and bool(state_digest)
+    print("ac1 layout missing=%d reproducible=%s state_digest=%s"
+          % (len(missing), first == second, state_digest[:16]))
     return ok
 
 

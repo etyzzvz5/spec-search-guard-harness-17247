@@ -13,14 +13,14 @@ standard library, and needs no network access.
 
 ## Expected output
 
-    ac1 layout missing=0 reproducible=True
+    ac1 layout missing=0 reproducible=True state_digest=25ba3ce02741e661
     ac2 nop exit_code=1 tests=44 failures=24
     ac2 oracle exit_code=0 tests=44 failures=0
     ac2 alt_impl exit_code=0 tests=44 failures=0
     ac3 mutants=32 detected=32 detection_rate=1.0 controls=5 ok=True
     ac4 milestones=4 order=M1,M2,M3,M4 ok=True
     ac5 trial_ok=True integrity_exit=0
-    ac6 copyleft_hits=0 outside_stdlib=0 checksum_files=57
+    ac6 copyleft_hits=0 outside_stdlib=0 checksum_files=58
     verify_all ac1=pass ac2=pass ac3=pass ac4=pass ac5=pass ac6=pass verdict=pass
 
 Exit code is 0. Running the command a second time produces the
@@ -41,6 +41,15 @@ durations, and no temporary paths are written into the outputs.
   trial and the integrity suite.
 - bash qa_artifacts/verify_all.sh ac6 runs the license scan and
   refreshes the checksum manifest.
+
+The seed digest covers generated rows. The canonical state digest
+in qa_artifacts/state_digest.json covers end to end task state
+under the reference solution: golden top five results with scores,
+the gateway page walk, redacted log rows, a signed cursor token
+minted with a fixed probe key, and the seeded retention report.
+It is computed twice per run and must match both times and the
+committed value 25ba3ce02741e661 plus the remaining hex digits in
+the file.
 
 ## Reading the baseline result
 
