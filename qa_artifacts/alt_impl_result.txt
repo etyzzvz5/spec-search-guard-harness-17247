@@ -1,0 +1,5 @@
+label=alt_impl
+exit_code=0
+tests_run=40
+failures=0
+verdict=pass

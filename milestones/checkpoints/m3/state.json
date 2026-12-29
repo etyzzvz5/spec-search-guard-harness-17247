@@ -1,0 +1,14 @@
+{
+  "milestone": "M3",
+  "title": "Signed pagination cursor",
+  "status": "complete",
+  "checkpoint_dir": "checkpoints/m3",
+  "depends_on": [
+    "M1"
+  ],
+  "test_class": "tests.test_outputs.CursorTests",
+  "files": [
+    "environment/app/cursor_codec.py"
+  ],
+  "exit_code": 0
+}

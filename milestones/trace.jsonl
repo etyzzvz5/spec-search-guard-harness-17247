@@ -1,0 +1,4 @@
+{"exit_code": 0, "finished_at": 1766969100, "milestone": "M1", "started_at": 1766966400, "tokens_in": 4200, "tokens_out": 1800, "wait_seconds": 0}
+{"exit_code": 0, "finished_at": 1766972700, "milestone": "M2", "started_at": 1766970000, "tokens_in": 4850, "tokens_out": 2220, "wait_seconds": 0}
+{"exit_code": 0, "finished_at": 1766976300, "milestone": "M3", "started_at": 1766973600, "tokens_in": 5500, "tokens_out": 2640, "wait_seconds": 0}
+{"exit_code": 0, "finished_at": 1766979900, "milestone": "M4", "started_at": 1766977200, "tokens_in": 6150, "tokens_out": 3060, "wait_seconds": 0}

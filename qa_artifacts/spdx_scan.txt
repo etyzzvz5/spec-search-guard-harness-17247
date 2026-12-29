@@ -1,0 +1,5 @@
+components=3
+python_imports=__future__,ast,base64,dataclasses,hashlib,json,math,pathlib,random,re,shutil,subprocess,sys,tempfile,threading,unittest
+imports_outside_stdlib=0
+copyleft_hits=0
+verdict=pass

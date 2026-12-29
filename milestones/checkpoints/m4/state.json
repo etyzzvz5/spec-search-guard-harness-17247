@@ -1,0 +1,17 @@
+{
+  "milestone": "M4",
+  "title": "Retention purge and final gate",
+  "status": "complete",
+  "checkpoint_dir": "checkpoints/m4",
+  "depends_on": [
+    "M1",
+    "M2",
+    "M3"
+  ],
+  "test_class": "tests.test_outputs.RetentionTests",
+  "files": [
+    "environment/app/retention.py",
+    "environment/app/gateway.py"
+  ],
+  "exit_code": 0
+}

@@ -1,0 +1,37 @@
+id: spec-search-guard-harness
+title: Search and recommendation hardening, multi tenant product search gateway
+category: B4
+domain: search and recommendation
+difficulty: hard
+seed: 417247
+tenants: 3
+catalog_rows: 900
+query_log_rows: 4000
+vector_dim: 8
+resources:
+  cpus: 2
+  memory_mb: 4096
+timeout_seconds: 14400
+network: disabled
+base_image: python:3.12-slim
+database_image: postgres:16-alpine
+entry_points:
+  instruction: instruction.md
+  environment: environment/
+  reference_solution: solution/reference.patch
+  alternative_solution: solution/alt_impl.patch
+  tests: tests/
+  verification: qa_artifacts/verify_all.sh
+acceptance:
+  - clause: complete Harbor environment, stable reproduction
+    evidence: qa_artifacts/repro_digest.txt
+  - clause: reference passes, empty submission fails
+    evidence: qa_artifacts/nop_result.txt, qa_artifacts/oracle_result.txt
+  - clause: mutation testing with results attached
+    evidence: qa_artifacts/mutation_report.json
+  - clause: milestone breakdown, dependency graph, checkpoints
+    evidence: milestones/DAG.json, qa_artifacts/checkpoint_replay.txt
+  - clause: isolated trial and integrity audit attached
+    evidence: qa_artifacts/model_trial_log.jsonl, qa_artifacts/integrity_audit.md
+  - clause: provenance and licensing statement attached
+    evidence: docs/LICENSE_PROVENANCE.md, qa_artifacts/spdx_scan.txt

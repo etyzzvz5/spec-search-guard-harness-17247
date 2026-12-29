@@ -1,0 +1,5 @@
+checkpoint_replay order=M1,M2,M3,M4
+M1 tests.test_outputs.RedactionTests exit_code=0 tests_run=6
+M2 tests.test_outputs.RecallTests exit_code=0 tests_run=9
+M3 tests.test_outputs.CursorTests exit_code=0 tests_run=8
+M4 tests.test_outputs.RetentionTests exit_code=0 tests_run=7

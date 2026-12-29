@@ -1,0 +1,14 @@
+{
+  "milestone": "M2",
+  "title": "Tenant isolated recall",
+  "status": "complete",
+  "checkpoint_dir": "checkpoints/m2",
+  "depends_on": [
+    "M1"
+  ],
+  "test_class": "tests.test_outputs.RecallTests",
+  "files": [
+    "environment/app/recall.py"
+  ],
+  "exit_code": 0
+}

@@ -1,0 +1,66 @@
+{
+  "task": "spec-search-guard-harness",
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Log redaction",
+      "description": "Mask mailbox and phone identifiers before storage while keeping query terms.",
+      "depends_on": [],
+      "checkpoint_dir": "checkpoints/m1",
+      "test_class": "tests.test_outputs.RedactionTests",
+      "files": [
+        "environment/app/log_redaction.py"
+      ],
+      "planned_hours": 14,
+      "status": "complete"
+    },
+    {
+      "id": "M2",
+      "title": "Tenant isolated recall",
+      "description": "Scope candidates to the tenant before scoring so pages are neither leaked nor starved.",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint_dir": "checkpoints/m2",
+      "test_class": "tests.test_outputs.RecallTests",
+      "files": [
+        "environment/app/recall.py"
+      ],
+      "planned_hours": 14,
+      "status": "complete"
+    },
+    {
+      "id": "M3",
+      "title": "Signed pagination cursor",
+      "description": "Bind cursors to tenant and query with a verified signature.",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint_dir": "checkpoints/m3",
+      "test_class": "tests.test_outputs.CursorTests",
+      "files": [
+        "environment/app/cursor_codec.py"
+      ],
+      "planned_hours": 12,
+      "status": "complete"
+    },
+    {
+      "id": "M4",
+      "title": "Retention purge and final gate",
+      "description": "Physically purge expired log rows in batches and replay the full suite.",
+      "depends_on": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "checkpoint_dir": "checkpoints/m4",
+      "test_class": "tests.test_outputs.RetentionTests",
+      "files": [
+        "environment/app/retention.py",
+        "environment/app/gateway.py"
+      ],
+      "planned_hours": 12,
+      "status": "complete"
+    }
+  ]
+}

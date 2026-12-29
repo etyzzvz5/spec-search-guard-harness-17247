@@ -1,0 +1,38 @@
+{
+  "milestones": 4,
+  "ok": true,
+  "order": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ],
+  "problems": [],
+  "replay": [
+    {
+      "exit_code": 0,
+      "milestone": "M1",
+      "test_class": "tests.test_outputs.RedactionTests",
+      "tests_run": 6
+    },
+    {
+      "exit_code": 0,
+      "milestone": "M2",
+      "test_class": "tests.test_outputs.RecallTests",
+      "tests_run": 9
+    },
+    {
+      "exit_code": 0,
+      "milestone": "M3",
+      "test_class": "tests.test_outputs.CursorTests",
+      "tests_run": 8
+    },
+    {
+      "exit_code": 0,
+      "milestone": "M4",
+      "test_class": "tests.test_outputs.RetentionTests",
+      "tests_run": 7
+    }
+  ],
+  "trace_rows": 4
+}

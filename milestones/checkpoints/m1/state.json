@@ -1,0 +1,12 @@
+{
+  "milestone": "M1",
+  "title": "Log redaction",
+  "status": "complete",
+  "checkpoint_dir": "checkpoints/m1",
+  "depends_on": [],
+  "test_class": "tests.test_outputs.RedactionTests",
+  "files": [
+    "environment/app/log_redaction.py"
+  ],
+  "exit_code": 0
+}

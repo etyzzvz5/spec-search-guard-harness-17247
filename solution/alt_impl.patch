@@ -1,0 +1,276 @@
+--- a/environment/app/log_redaction.py
++++ b/environment/app/log_redaction.py
+@@ -1,18 +1,48 @@
+-"""Query log redaction.
++"""Query log redaction, alternative implementation.
+ 
+-Baseline state: records are written exactly as received. Mailbox
+-addresses and phone numbers typed into the search box therefore land
+-in the log in plain text, which is defect one of this task.
++This version scans the text token by token instead of running two
++substitutions over the whole string. The observable masking format
++is identical: first character of each side of a mailbox address is
++kept, and a phone number keeps its first three and last two digits.
+ """
+ 
+ from __future__ import annotations
+ 
++import re
++
++TOKEN_RE = re.compile(r"\S+")
++MAIL_SHAPE = re.compile(r"^([^@\s])[^@\s]*@([^@\s.])[^@\s]*\.([A-Za-z]{2,})$")
++PHONE_SHAPE = re.compile(r"^(1[3-9]\d)\d{6}(\d{2})$")
++IDENTITY_FIELDS = ("user_email", "email", "phone", "mobile", "contact")
++
++
++def _mask_token(token: str) -> str:
++    mail = MAIL_SHAPE.match(token)
++    if mail:
++        return "%s***@%s***.%s" % (mail.group(1), mail.group(2), mail.group(3))
++    phone = PHONE_SHAPE.match(token)
++    if phone:
++        return "%s****%s" % (phone.group(1), phone.group(2))
++    return token
++
+ 
+ def redact_text(text: str) -> str:
+-    """Return the text prepared for the query log."""
+-    return text
++    parts = []
++    cursor = 0
++    for match in TOKEN_RE.finditer(text):
++        parts.append(text[cursor:match.start()])
++        parts.append(_mask_token(match.group(0)))
++        cursor = match.end()
++    parts.append(text[cursor:])
++    return "".join(parts)
+ 
+ 
+ def redact_record(record: dict) -> dict:
+-    """Return a copy of a log record prepared for storage."""
+-    return dict(record)
++    cleaned = {}
++    for key, value in record.items():
++        if key == "query_text" or key in IDENTITY_FIELDS:
++            if isinstance(value, str) and value:
++                cleaned[key] = redact_text(value)
++                continue
++        cleaned[key] = value
++    return cleaned
+--- a/environment/app/recall.py
++++ b/environment/app/recall.py
+@@ -1,12 +1,14 @@
+-"""Vector recall over the product catalog.
++"""Vector recall, alternative implementation.
+ 
+-Baseline state: every tenant is ranked together and the tenant check
+-is skipped entirely, so one shop can surface another shop's products.
+-That cross tenant leakage is defect two of this task.
++This version partitions the catalog by tenant first, precomputes
++vector norms once per call, and keeps a bounded heap of candidates
++instead of sorting the whole eligible set. Tenant scoping still
++happens before any scoring, and ties still break on sku.
+ """
+ 
+ from __future__ import annotations
+ 
++import heapq
+ import math
+ 
+ 
+@@ -18,24 +20,45 @@
+ 
+ 
+ def search(products, tenant_id, query_vector, top_k=10, category=None):
+-    """Rank products for one tenant. Returns a list of result dicts."""
+-    scored = []
++    if top_k <= 0:
++        return []
++    by_tenant = {}
+     for product in products:
++        by_tenant.setdefault(product.tenant_id, []).append(product)
++    qnorm = math.sqrt(sum(v * v for v in query_vector)) or 1.0
++    heap = []
++    for product in by_tenant.get(tenant_id, []):
+         if product.stock <= 0:
+             continue
+         if category is not None and product.category != category:
+             continue
+-        scored.append((cosine(query_vector, product.vector), product))
+-    scored.sort(key=lambda item: (-item[0], item[1].sku))
+-    results = []
+-    for score, product in scored[:top_k]:
+-        results.append(
+-            {
+-                "sku": product.sku,
+-                "tenant_id": product.tenant_id,
+-                "title": product.title,
+-                "category": product.category,
+-                "score": round(score, 6),
+-            }
+-        )
+-    return results
++        pnorm = math.sqrt(sum(v * v for v in product.vector)) or 1.0
++        score = sum(a * b for a, b in zip(query_vector, product.vector))
++        score = score / (qnorm * pnorm)
++        entry = (score, _ReverseStr(product.sku), product)
++        if len(heap) < top_k:
++            heapq.heappush(heap, entry)
++        elif (score, ) > (heap[0][0], ) or (
++                score == heap[0][0] and product.sku < heap[0][2].sku):
++            heapq.heapreplace(heap, entry)
++    ranked = sorted(heap, key=lambda item: (-item[0], item[2].sku))
++    return [
++        {
++            "sku": product.sku,
++            "tenant_id": product.tenant_id,
++            "title": product.title,
++            "category": product.category,
++            "score": round(score, 6),
++        }
++        for score, _rev, product in ranked
++    ]
++
++
++class _ReverseStr(str):
++    """String wrapper that inverts ordering for heap tie handling."""
++
++    def __lt__(self, other):
++        return str(self) > str(other)
++
++    def __eq__(self, other):
++        return str(self) == str(other)
+--- a/environment/app/cursor_codec.py
++++ b/environment/app/cursor_codec.py
+@@ -1,24 +1,62 @@
+-"""Pagination cursor encoding.
++"""Pagination cursor encoding, alternative implementation.
+ 
+-Baseline state: the cursor is plain base64 JSON. Anyone can decode
+-it, change the offset, and re-encode it, and a cursor minted for one
+-tenant or one query is accepted for any other. That forgeable cursor
+-is defect three of this task.
++The wire format differs from the reference: a version prefix, the
++payload as base64 of a pipe joined field list, and the HMAC digest
++in hex. The guarantees are the same. Editing any character breaks
++the digest check, and tenant plus query fingerprint are bound into
++the signed payload.
+ """
+ 
+ from __future__ import annotations
+ 
+ import base64
+-import json
++import hashlib
++import hmac
++
++PREFIX = "v2."
++
++
++def _digest(body: str, signing_key: bytes) -> str:
++    return hmac.new(signing_key, body.encode(), hashlib.sha256).hexdigest()
+ 
+ 
+ def encode_cursor(payload: dict, signing_key: bytes) -> str:
+-    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+-    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
++    fields = [
++        str(payload.get("tenant_id", "")),
++        str(payload.get("query_fingerprint", "")),
++        str(int(payload.get("offset", 0))),
++        str(payload.get("last_sku", "")),
++    ]
++    raw = "|".join(fields).encode()
++    body = base64.urlsafe_b64encode(raw).decode().rstrip("=")
++    return PREFIX + body + "." + _digest(body, signing_key)
+ 
+ 
+ def decode_cursor(token: str, signing_key: bytes, tenant_id: str,
+                   query_fingerprint: str) -> dict:
+-    padded = token + "=" * (-len(token) % 4)
+-    raw = base64.urlsafe_b64decode(padded.encode())
+-    return json.loads(raw.decode())
++    if not isinstance(token, str) or not token.startswith(PREFIX):
++        raise ValueError("malformed cursor")
++    rest = token[len(PREFIX):]
++    if rest.count(".") != 1:
++        raise ValueError("malformed cursor")
++    body, signature = rest.split(".")
++    if not hmac.compare_digest(signature, _digest(body, signing_key)):
++        raise ValueError("cursor signature mismatch")
++    try:
++        raw = base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))
++        tenant, fingerprint, offset_text, last_sku = raw.decode().split("|")
++        offset = int(offset_text)
++    except (ValueError, UnicodeDecodeError) as exc:
++        raise ValueError("malformed cursor payload") from exc
++    if tenant != tenant_id:
++        raise ValueError("cursor tenant mismatch")
++    if fingerprint != query_fingerprint:
++        raise ValueError("cursor query mismatch")
++    if offset < 0:
++        raise ValueError("cursor offset invalid")
++    return {
++        "tenant_id": tenant,
++        "query_fingerprint": fingerprint,
++        "offset": offset,
++        "last_sku": last_sku,
++    }
+--- a/environment/app/retention.py
++++ b/environment/app/retention.py
+@@ -1,8 +1,9 @@
+-"""Query log retention.
++"""Query log retention, alternative implementation.
+ 
+-Baseline state: the retention job only flags expired rows. The rows
+-stay in the store forever, so the retention promise is never actually
+-kept. That is defect four of this task.
++This version deletes in place, walking the list from the end in
++bounded batches while holding the lock for the whole purge. Readers
++use snapshot(), which also takes the lock, so they observe the set
++before the purge or after it. The cutoff row itself is kept.
+ """
+ 
+ from __future__ import annotations
+@@ -33,13 +34,35 @@
+ 
+     def purge_expired(self, now_ts: int, retention_days: int,
+                       batch_size: int = 500) -> dict:
++        if batch_size <= 0:
++            raise ValueError("batch_size must be positive")
+         cutoff = now_ts - retention_days * SECONDS_PER_DAY
+-        marked = 0
++        removed = 0
++        removed_by_tenant = {}
+         with self._lock:
+-            for record in self._records:
++            index = len(self._records) - 1
++            in_batch = 0
++            batches = 0
++            while index >= 0:
++                record = self._records[index]
+                 if record.get("ts", 0) < cutoff:
+-                    record["expired"] = True
+-                    marked += 1
++                    tenant = record.get("tenant_id", "")
++                    removed_by_tenant[tenant] = (
++                        removed_by_tenant.get(tenant, 0) + 1)
++                    del self._records[index]
++                    removed += 1
++                    in_batch += 1
++                    if in_batch == batch_size:
++                        batches += 1
++                        in_batch = 0
++                index -= 1
++            if in_batch:
++                batches += 1
+             kept = len(self._records)
+-        return {"removed": 0, "marked": marked, "kept": kept, "batches": 0,
+-                "removed_by_tenant": {}}
++        return {
++            "removed": removed,
++            "marked": 0,
++            "kept": kept,
++            "batches": batches,
++            "removed_by_tenant": removed_by_tenant,
++        }

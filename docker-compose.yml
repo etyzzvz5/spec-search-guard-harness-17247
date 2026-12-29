@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    network_mode: none
+    cpus: 2
+    mem_limit: 4g
+    command: ["python3", "environment/seed_search_data.py"]
+
+  postgres:
+    image: postgres:16-alpine
+    network_mode: none
+    environment:
+      POSTGRES_DB: search_guard
+      POSTGRES_USER: search_guard
+      POSTGRES_PASSWORD: local-only-placeholder
+    volumes:
+      - ./environment/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+
+  verifier:
+    image: python:3.12-slim
+    network_mode: none
+    cpus: 2
+    mem_limit: 4g
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    command: ["bash", "qa_artifacts/verify_all.sh"]

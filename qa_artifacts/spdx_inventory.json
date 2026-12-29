@@ -1,0 +1,41 @@
+{
+  "components": [
+    {
+      "license": "MIT",
+      "name": "spec-search-guard-harness",
+      "origin": "original work for this task"
+    },
+    {
+      "license": "PSF-2.0",
+      "name": "python:3.12-slim",
+      "origin": "pinned offline base image"
+    },
+    {
+      "license": "PostgreSQL",
+      "name": "postgres:16-alpine",
+      "origin": "pinned offline database image for the compose variant"
+    }
+  ],
+  "copyleft_hit_count": 0,
+  "copyleft_hits": [],
+  "imports_outside_stdlib": [],
+  "ok": true,
+  "python_imports": [
+    "__future__",
+    "ast",
+    "base64",
+    "dataclasses",
+    "hashlib",
+    "json",
+    "math",
+    "pathlib",
+    "random",
+    "re",
+    "shutil",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "threading",
+    "unittest"
+  ]
+}

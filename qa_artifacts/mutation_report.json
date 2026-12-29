@@ -1,0 +1,317 @@
+{
+  "detection_rate": 1.0,
+  "mutants_detected": 28,
+  "mutants_total": 28,
+  "results": [
+    {
+      "description": "mailbox masking removed",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_email_is_masked",
+        "test_record_identity_fields_masked",
+        "test_search_logs_redacted_query"
+      ],
+      "id": "MUT-01",
+      "module": "log_redaction.py"
+    },
+    {
+      "description": "phone masking removed",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_phone_is_masked",
+        "test_record_identity_fields_masked",
+        "test_search_logs_redacted_query"
+      ],
+      "id": "MUT-02",
+      "module": "log_redaction.py"
+    },
+    {
+      "description": "whole query replaced, terms lost",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_email_is_masked",
+        "test_phone_is_masked",
+        "test_plain_text_unchanged",
+        "test_query_terms_survive",
+        "test_record_identity_fields_masked",
+        "test_search_logs_redacted_query"
+      ],
+      "id": "MUT-03",
+      "module": "log_redaction.py"
+    },
+    {
+      "description": "identity fields skipped",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_record_identity_fields_masked"
+      ],
+      "id": "MUT-04",
+      "module": "log_redaction.py"
+    },
+    {
+      "description": "query text stored raw in record",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_search_logs_redacted_query"
+      ],
+      "id": "MUT-05",
+      "module": "log_redaction.py"
+    },
+    {
+      "description": "mailbox mask returns the original",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_email_is_masked",
+        "test_record_identity_fields_masked",
+        "test_search_logs_redacted_query"
+      ],
+      "id": "MUT-06",
+      "module": "log_redaction.py"
+    },
+    {
+      "description": "tenant predicate removed",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_no_cross_tenant_rows",
+        "test_pagination_walks_full_result_set_once",
+        "test_seeded_catalog_isolation",
+        "test_tenant_page_not_starved_by_neighbours",
+        "test_unknown_tenant_gets_empty_page"
+      ],
+      "id": "MUT-07",
+      "module": "recall.py"
+    },
+    {
+      "description": "stock check removed",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_out_of_stock_excluded"
+      ],
+      "id": "MUT-08",
+      "module": "recall.py"
+    },
+    {
+      "description": "category check removed",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_category_filter"
+      ],
+      "id": "MUT-09",
+      "module": "recall.py"
+    },
+    {
+      "description": "ranking order inverted",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_no_cross_tenant_rows",
+        "test_top_k_respected_and_scores_descend"
+      ],
+      "id": "MUT-10",
+      "module": "recall.py"
+    },
+    {
+      "description": "tie break reversed",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_tie_break_by_sku"
+      ],
+      "id": "MUT-11",
+      "module": "recall.py"
+    },
+    {
+      "description": "page size off by one",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_cursor_from_other_tenant_rejected_by_gateway",
+        "test_pagination_walks_full_result_set_once",
+        "test_seeded_catalog_isolation",
+        "test_tenant_page_not_starved_by_neighbours",
+        "test_top_k_respected_and_scores_descend"
+      ],
+      "id": "MUT-12",
+      "module": "recall.py"
+    },
+    {
+      "description": "reported score negated",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_top_k_respected_and_scores_descend"
+      ],
+      "id": "MUT-13",
+      "module": "recall.py"
+    },
+    {
+      "description": "signature check skipped",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_edited_payload_rejected",
+        "test_wrong_key_rejected"
+      ],
+      "id": "MUT-14",
+      "module": "cursor_codec.py"
+    },
+    {
+      "description": "tenant binding skipped",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_cross_tenant_replay_rejected"
+      ],
+      "id": "MUT-15",
+      "module": "cursor_codec.py"
+    },
+    {
+      "description": "query binding skipped",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_cross_query_replay_rejected"
+      ],
+      "id": "MUT-16",
+      "module": "cursor_codec.py"
+    },
+    {
+      "description": "offset validation skipped",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_negative_offset_rejected"
+      ],
+      "id": "MUT-17",
+      "module": "cursor_codec.py"
+    },
+    {
+      "description": "cursor signed with an empty key",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_pagination_walks_full_result_set_once",
+        "test_round_trip"
+      ],
+      "id": "MUT-18",
+      "module": "cursor_codec.py"
+    },
+    {
+      "description": "decoded offset shifted by one",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_pagination_walks_full_result_set_once",
+        "test_round_trip"
+      ],
+      "id": "MUT-19",
+      "module": "cursor_codec.py"
+    },
+    {
+      "description": "offset dropped from payload",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_pagination_walks_full_result_set_once",
+        "test_round_trip"
+      ],
+      "id": "MUT-20",
+      "module": "cursor_codec.py"
+    },
+    {
+      "description": "cutoff row treated as expired",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_expired_rows_physically_removed"
+      ],
+      "id": "MUT-21",
+      "module": "retention.py"
+    },
+    {
+      "description": "expired rows kept in the store",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_batch_counting_and_tenant_counts",
+        "test_expired_rows_physically_removed",
+        "test_snapshot_consistent_during_purge"
+      ],
+      "id": "MUT-22",
+      "module": "retention.py"
+    },
+    {
+      "description": "batch count never advances",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_batch_counting_and_tenant_counts"
+      ],
+      "id": "MUT-23",
+      "module": "retention.py"
+    },
+    {
+      "description": "per tenant counts never advance",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_batch_counting_and_tenant_counts"
+      ],
+      "id": "MUT-24",
+      "module": "retention.py"
+    },
+    {
+      "description": "batch size validation skipped",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_invalid_batch_size_rejected"
+      ],
+      "id": "MUT-25",
+      "module": "retention.py"
+    },
+    {
+      "description": "purge result never published",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_expired_rows_physically_removed",
+        "test_snapshot_consistent_during_purge"
+      ],
+      "id": "MUT-26",
+      "module": "retention.py"
+    },
+    {
+      "description": "cutoff computed in the wrong direction",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_cutoff_row_is_kept",
+        "test_expired_rows_physically_removed",
+        "test_nothing_expired_is_a_no_op",
+        "test_snapshot_consistent_during_purge"
+      ],
+      "id": "MUT-27",
+      "module": "retention.py"
+    },
+    {
+      "description": "snapshot shares live row dicts",
+      "detected": true,
+      "exit_code": 1,
+      "failing_tests": [
+        "test_snapshot_is_isolated_from_store"
+      ],
+      "id": "MUT-28",
+      "module": "retention.py"
+    }
+  ]
+}
