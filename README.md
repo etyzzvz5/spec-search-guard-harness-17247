@@ -17,7 +17,8 @@ solution, an alternative solution, mutation testing, negative
 controls, milestone checkpoints, an isolated candidate trial, and
 the license scan, then refreshes `qa_artifacts/checksums.sha256`.
 Single clauses run as `bash qa_artifacts/verify_all.sh ac1` through
-`ac6`.
+`ac6`. `qa_artifacts/REPRODUCE.md` lists the expected output verbatim
+and explains how to read the baseline result.
 
 Layout, mapped to the acceptance clauses:
 

@@ -41,7 +41,7 @@ REQUIRED_PATHS = [
     "solution/solve.sh", "solution/apply_patch.py",
     "tests/test_outputs.py", "tests/test_integrity.py",
     "milestones/DAG.json", "milestones/trace.jsonl",
-    "qa_artifacts/verify_all.sh",
+    "qa_artifacts/verify_all.sh", "qa_artifacts/REPRODUCE.md",
 ]
 
 
